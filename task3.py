@@ -1,24 +1,10 @@
-"""Лабораторная 5, задача 3.
+"""Лабораторная 5, задача 3: количество писем в mailbox.txt.
 
-Считаем, сколько писем лежит в mailbox.txt.
-Каждое письмо в архиве начинается со строки вида "From адрес дата".
+Письмо начинается со служебной строки "From адрес дата".
 """
-from pathlib import Path
+from mailbox_core import CountMatching, run_task
 
-SOURCE = Path(__file__).with_name("mailbox.txt")
-RESULT = Path(__file__).with_name("output.txt")
-
-
-def count_messages(path: Path) -> int:
-    with path.open(encoding="utf-8") as mailbox:
-        return sum(1 for line in mailbox if line.startswith("From "))
-
-
-def main() -> None:
-    total = count_messages(SOURCE)
-    print(f"Писем в архиве: {total}")
-    RESULT.write_text(f"{total}\n", encoding="utf-8")
-
+COUNT_MESSAGES = CountMatching(lambda line: line.startswith("From "), title="Писем в архиве")
 
 if __name__ == "__main__":
-    main()
+    run_task(COUNT_MESSAGES)
