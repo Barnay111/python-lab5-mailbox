@@ -1,16 +1,3 @@
-"""Ядро задач по mailbox.txt, построенное по принципам SOLID.
-
-S — Single Responsibility: чтение файла, поиск данных и вывод результата
-    живут в разных классах, у каждого одна причина для изменения.
-O — Open/Closed: новая задача = новый класс-извлекатель (или настройка
-    готового), код ядра при этом не меняется.
-L — Liskov Substitution: любой Extractor можно подставить в TaskRunner,
-    любой ResultSink — в список приёмников.
-I — Interface Segregation: интерфейсы маленькие — LineSource умеет только
-    отдавать строки, ResultSink — только принимать результат.
-D — Dependency Inversion: TaskRunner зависит от абстракций (протоколов),
-    а конкретные файл и консоль подставляются снаружи в run_task().
-"""
 from __future__ import annotations
 
 import re
@@ -20,23 +7,15 @@ from pathlib import Path
 from typing import Callable, Protocol, Sequence
 
 
-# ---------- абстракции ----------
-
 class LineSource(Protocol):
-    """Откуда берутся строки для анализа."""
-
     def lines(self) -> list[str]: ...
 
 
 class ResultSink(Protocol):
-    """Куда отправляется результат задачи."""
-
     def write(self, summary: str, items: Sequence[str]) -> None: ...
 
 
 class Extractor(ABC):
-    """Достаёт из строк нужные значения. Каждая задача — свой Extractor."""
-
     title = "Найдено"
 
     @abstractmethod
@@ -45,8 +24,6 @@ class Extractor(ABC):
     def summary(self, items: Sequence[str]) -> str:
         return f"{self.title}: {len(items)}"
 
-
-# ---------- источники и приёмники ----------
 
 class TextFileSource:
     def __init__(self, path: Path, encoding: str = "utf-8") -> None:
@@ -65,8 +42,6 @@ class ConsoleSink:
 
 
 class TextFileSink:
-    """Сохраняет в файл только сами значения, по одному в строке (как в условии)."""
-
     def __init__(self, path: Path, encoding: str = "utf-8") -> None:
         self._path = path
         self._encoding = encoding
@@ -75,11 +50,7 @@ class TextFileSink:
         self._path.write_text("".join(f"{item}\n" for item in items), encoding=self._encoding)
 
 
-# ---------- готовые извлекатели ----------
-
 class CountMatching(Extractor):
-    """Сколько строк удовлетворяет условию. Результат — одно число."""
-
     def __init__(self, predicate: Callable[[str], bool], title: str) -> None:
         self._predicate = predicate
         self.title = title
@@ -92,8 +63,6 @@ class CountMatching(Extractor):
 
 
 class LinesContaining(Extractor):
-    """Строки, в которых встречается подстрока."""
-
     def __init__(self, needle: str, title: str) -> None:
         self._needle = needle
         self.title = title
@@ -103,8 +72,6 @@ class LinesContaining(Extractor):
 
 
 class HeaderValue(Extractor):
-    """Значение заголовка вида "Имя: значение" (без регулярных выражений)."""
-
     def __init__(self, header: str, title: str) -> None:
         self._prefix = header if header.endswith(":") else header + ":"
         self.title = title
@@ -118,11 +85,6 @@ class HeaderValue(Extractor):
 
 
 class RegexExtractor(Extractor):
-    """Все совпадения регулярного выражения в подходящих строках.
-
-    Если в шаблоне есть группа, берётся её значение (как у re.findall).
-    """
-
     def __init__(
         self,
         pattern: str,
@@ -143,11 +105,6 @@ class RegexExtractor(Extractor):
 
 
 class UniqueCounted(Extractor):
-    """Декоратор: превращает любой Extractor в «уникальные значения + сколько раз».
-
-    По умолчанию сортирует по частоте; можно передать свой ключ сортировки.
-    """
-
     def __init__(
         self,
         inner: Extractor,
@@ -168,11 +125,7 @@ class UniqueCounted(Extractor):
         return [f"{value:<{width}}  {counts[value]}" for value in ordered]
 
 
-# ---------- оркестрация ----------
-
 class TaskRunner:
-    """Связывает источник, извлекатель и приёмники. Сам ничего не знает о файлах."""
-
     def __init__(self, source: LineSource, sinks: Sequence[ResultSink]) -> None:
         self._source = source
         self._sinks = sinks
@@ -186,7 +139,6 @@ class TaskRunner:
 
 
 def run_task(extractor: Extractor, folder: Path | None = None) -> list[str]:
-    """Точка сборки: mailbox.txt -> извлекатель -> консоль + output.txt."""
     folder = folder or Path(__file__).parent
     runner = TaskRunner(
         source=TextFileSource(folder / "mailbox.txt"),

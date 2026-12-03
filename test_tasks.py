@@ -1,7 +1,3 @@
-"""Тесты задач на маленьком «почтовом ящике» в памяти — без чтения файлов.
-
-Это возможно благодаря DIP: TaskRunner принимает любой источник и приёмник.
-"""
 from mailbox_core import TaskRunner
 from task3 import COUNT_MESSAGES
 from task5 import CONFIDENCES
