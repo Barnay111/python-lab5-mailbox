@@ -1,14 +1,24 @@
-fin = open('mailbox.txt', 'r')
-lines = fin.readlines()
-fout = open('output.txt', 'w')
+"""Лабораторная 5, задача 3.
 
-counter = 0
-for line in lines:
-    if line.startswith('From '):
-        counter += 1
+Считаем, сколько писем лежит в mailbox.txt.
+Каждое письмо в архиве начинается со строки вида "From адрес дата".
+"""
+from pathlib import Path
 
-print(counter)
-fout.write(str(counter))
+SOURCE = Path(__file__).with_name("mailbox.txt")
+RESULT = Path(__file__).with_name("output3.txt")
 
-fin.close()
-fout.close()
+
+def count_messages(path: Path) -> int:
+    with path.open(encoding="utf-8") as mailbox:
+        return sum(1 for line in mailbox if line.startswith("From "))
+
+
+def main() -> None:
+    report = f"Писем в архиве: {count_messages(SOURCE)}"
+    print(report)
+    RESULT.write_text(report + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

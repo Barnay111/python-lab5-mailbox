@@ -1,11 +1,27 @@
-fin = open('mailbox.txt', 'r')
-lines = fin.readlines()
-fout = open('output14.txt', 'w')
+"""Лабораторная 5, задача 14.
 
-counter = len(lines)
+Считаем, сколько всего строк в mailbox.txt
+(файл читается построчно, целиком в память не загружается).
+"""
+from pathlib import Path
 
-print(counter)
-fout.write(str(counter) + '\n')
+SOURCE = Path(__file__).with_name("mailbox.txt")
+RESULT = Path(__file__).with_name("output14.txt")
 
-fin.close()
-fout.close()
+
+def count_lines(path: Path) -> int:
+    total = 0
+    with path.open(encoding="utf-8") as mailbox:
+        for total, _ in enumerate(mailbox, start=1):
+            pass
+    return total
+
+
+def main() -> None:
+    report = f"Строк в файле: {count_lines(SOURCE)}"
+    print(report)
+    RESULT.write_text(report + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
