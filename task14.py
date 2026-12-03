@@ -6,7 +6,7 @@
 from pathlib import Path
 
 SOURCE = Path(__file__).with_name("mailbox.txt")
-RESULT = Path(__file__).with_name("output14.txt")
+RESULT = Path(__file__).with_name("output.txt")
 
 
 def count_lines(path: Path) -> int:
@@ -18,9 +18,9 @@ def count_lines(path: Path) -> int:
 
 
 def main() -> None:
-    report = f"Строк в файле: {count_lines(SOURCE)}"
-    print(report)
-    RESULT.write_text(report + "\n", encoding="utf-8")
+    total = count_lines(SOURCE)
+    print(f"Строк в файле: {total}")
+    RESULT.write_text(f"{total}\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

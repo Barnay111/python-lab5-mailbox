@@ -1,12 +1,12 @@
 """Лабораторная 5, задача 5.
 
 Достаём из заголовков X-DSPAM-Confidence оценки спам-фильтра,
-сохраняем их в файл и в конце считаем среднее.
+сохраняем их в output.txt, а в консоли дополнительно показываем среднее.
 """
 from pathlib import Path
 
 SOURCE = Path(__file__).with_name("mailbox.txt")
-RESULT = Path(__file__).with_name("output5.txt")
+RESULT = Path(__file__).with_name("output.txt")
 HEADER = "X-DSPAM-Confidence:"
 
 
@@ -23,16 +23,11 @@ def read_confidences(path: Path) -> list[float]:
 
 def main() -> None:
     values = read_confidences(SOURCE)
-    lines = [f"{value:.4f}" for value in values]
-    if values:
-        average = sum(values) / len(values)
-        lines.append(f"Значений: {len(values)}, среднее: {average:.4f}")
-    else:
-        lines.append("Заголовков X-DSPAM-Confidence не найдено")
-
-    report = "\n".join(lines)
+    report = "\n".join(f"{value:.4f}" for value in values)
     print(report)
     RESULT.write_text(report + "\n", encoding="utf-8")
+    if values:
+        print(f"Значений: {len(values)}, среднее: {sum(values) / len(values):.4f}")
 
 
 if __name__ == "__main__":

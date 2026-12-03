@@ -1,12 +1,12 @@
 """Лабораторная 5, задача 15.
 
 Ищем все строки, в которых встречается слово "java",
-и выводим их вместе с номером строки в файле.
+сохраняем их в output.txt, а в консоли показываем ещё и номер строки.
 """
 from pathlib import Path
 
 SOURCE = Path(__file__).with_name("mailbox.txt")
-RESULT = Path(__file__).with_name("output15.txt")
+RESULT = Path(__file__).with_name("output.txt")
 KEYWORD = "java"
 
 
@@ -21,12 +21,10 @@ def find_lines(path: Path, keyword: str) -> list[tuple[int, str]]:
 
 def main() -> None:
     found = find_lines(SOURCE, KEYWORD)
-    lines = [f"{number:>5}: {text}" for number, text in found]
-    lines.append(f"Найдено строк со словом '{KEYWORD}': {len(found)}")
-
-    report = "\n".join(lines)
-    print(report)
-    RESULT.write_text(report + "\n", encoding="utf-8")
+    for number, text in found:
+        print(f"{number:>5}: {text}")
+    print(f"Найдено строк со словом '{KEYWORD}': {len(found)}")
+    RESULT.write_text("".join(text + "\n" for _, text in found), encoding="utf-8")
 
 
 if __name__ == "__main__":
